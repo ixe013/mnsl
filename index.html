@@ -4,11 +4,26 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("mnsl-theme");
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.setAttribute("data-theme", saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="stylesheet" href="pico.min.css" >
     <link rel="stylesheet" href="mnsl.css">
     <title>Maîtres-nageurs Saint-Laurent</title>
   </head>
   <body>
+    <div class="theme-toggle-bar">
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Changer le thème" title="Changer le thème">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
     <main class="container">
       <h1 style="text-align: center; margin: 0; padding: 1rem 0;">
         <img src="mnsl-logo.svg"
@@ -142,10 +157,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr style="--pico-background-color: var(--pico-card-background-color);">
+            <tr style="--pico-background-color: var(--pico-dropdown-hover-background-color);">
               <th colspan="6">Adultes (18-64 ans)</th>
             </tr>
-            <tr style="--pico-background-color: var(--pico-card-background-color);">
+            <tr style="--pico-background-color: var(--pico-dropdown-hover-background-color);">
               <td>Résident de Montréal (Saint-Laurent ou autre arrondissement)</td>
               <td>136 $</td>
               <td>224 $</td>
@@ -153,7 +168,7 @@
               <td>64 $</td>
               <td>82 $</td>
             </tr>
-            <tr style="--pico-background-color: var(--pico-card-background-color);">
+            <tr style="--pico-background-color: var(--pico-dropdown-hover-background-color);">
               <td>Non-résident</td>
               <td>151 $</td>
               <td>249 $</td>
@@ -263,5 +278,48 @@
       <div class="container"><small>🍪Ce site ne collecte aucune donnée personnelle et n’utilise aucun témoin de connexion (cookie). Bonne visite !</small></div>
       </footer>
     </main>
+    <script>
+      (function () {
+        var storageKey = "mnsl-theme";
+        var root = document.documentElement;
+        var toggle = document.getElementById("theme-toggle");
+        var mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+        function getEffectiveTheme() {
+          var explicit = root.getAttribute("data-theme");
+          if (explicit === "light" || explicit === "dark") {
+            return explicit;
+          }
+          return mediaQuery.matches ? "dark" : "light";
+        }
+
+        function updateToggleLabel() {
+          var label = getEffectiveTheme() === "dark"
+            ? "Passer en mode clair"
+            : "Passer en mode sombre";
+          toggle.setAttribute("aria-label", label);
+          toggle.setAttribute("title", label);
+        }
+
+        toggle.addEventListener("click", function () {
+          var next = getEffectiveTheme() === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem(storageKey, next);
+          } catch (e) {}
+          updateToggleLabel();
+        });
+
+        if (mediaQuery.addEventListener) {
+          mediaQuery.addEventListener("change", function () {
+            if (!root.hasAttribute("data-theme")) {
+              updateToggleLabel();
+            }
+          });
+        }
+
+        updateToggleLabel();
+      })();
+    </script>
   </body>
 </html>
